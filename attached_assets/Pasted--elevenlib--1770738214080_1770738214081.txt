@@ -1,0 +1,140 @@
+بیایم یک ساختار تمیز و قابل‌گسترش برای elevenlib طراحی کنیم که:
+
+متن پاسخ رو تحلیل احساسی کنه
+
+از روی تحلیل، emotional tags بسازه
+
+این تگ‌ها بعداً به TTS (مثل ElevenLabs) داده بشن تا واکنش طبیعی‌تر و انسانی‌تر بشه
+
+من ساختار رو طوری می‌دم که:
+
+ساده شروع کنی
+
+بعداً راحت هوشمندترش کنی (ML / LLM / rules)
+
+🎯 هدف سیستم
+
+ورودی:
+
+"خیلی خوشحالم که برگشتی! دلم برات تنگ شده بود 😊"
+
+
+خروجی:
+
+{
+  "text": "خیلی خوشحالم که برگشتی! دلم برات تنگ شده بود 😊",
+  "emotion_tags": ["happy", "warm", "friendly"],
+  "intensity": 0.8,
+  "voice_style": "soft_excited"
+}
+
+🧱 ساختار پیشنهادی پروژه (elevenlib)
+elevenlib/
+│
+├── emotion/
+│   ├── analyzer.py        # تحلیل متن
+│   ├── rules.py           # قوانین احساسی
+│   ├── tags.py            # تعریف تگ‌ها
+│   └── mapper.py          # تبدیل احساس → voice style
+│
+├── tts/
+│   ├── eleven_client.py   # ارتباط با ElevenLabs
+│   └── voice_profiles.py  # تنظیمات صدا
+│
+├── core/
+│   ├── response.py        # آبجکت پاسخ نهایی
+│   └── pipeline.py        # کل جریان
+│
+└── examples/
+    └── demo.py
+
+🧠 1. تعریف تگ‌های احساسی (tags.py)
+EMOTION_TAGS = {
+    "happy": ["خوشحال", "عالی", "عشق", "😍", "😊"],
+    "sad": ["ناراحت", "دلم گرفته", "😢"],
+    "angry": ["عصبانی", "کلافه", "😡"],
+    "calm": ["آروم", "خونسرد", "باشه"],
+    "excited": ["هیجان", "وااای", "🔥"],
+    "warm": ["عزیزم", "دوستت دارم", "قربانت"],
+    "sarcastic": ["آره خب", "عالیه واقعاً", "🙃"]
+}
+
+🔍 2. تحلیل احساس متن (analyzer.py)
+
+نسخه rule-based (سریع و کاربردی):
+
+from .tags import EMOTION_TAGS
+
+def analyze_emotion(text: str):
+    scores = {tag: 0 for tag in EMOTION_TAGS}
+
+    for tag, keywords in EMOTION_TAGS.items():
+        for kw in keywords:
+            if kw in text:
+                scores[tag] += 1
+
+    detected = [k for k, v in scores.items() if v > 0]
+    intensity = min(1.0, sum(scores.values()) / 3)
+
+    return {
+        "emotion_tags": detected or ["neutral"],
+        "intensity": intensity
+    }
+
+🎭 3. تبدیل احساس به سبک صدا (mapper.py)
+VOICE_STYLE_MAP = {
+    "happy": "bright",
+    "sad": "soft",
+    "angry": "firm",
+    "calm": "neutral",
+    "excited": "energetic",
+    "warm": "intimate",
+    "sarcastic": "dry",
+    "neutral": "balanced"
+}
+
+def map_to_voice_style(emotion_tags):
+    if not emotion_tags:
+        return "balanced"
+
+    # اولویت با اولین احساس قوی
+    return VOICE_STYLE_MAP.get(emotion_tags[0], "balanced")
+
+🧩 4. آبجکت پاسخ نهایی (response.py)
+class EmotionalResponse:
+    def __init__(self, text, emotion_tags, intensity, voice_style):
+        self.text = text
+        self.emotion_tags = emotion_tags
+        self.intensity = intensity
+        self.voice_style = voice_style
+
+    def to_dict(self):
+        return {
+            "text": self.text,
+            "emotion_tags": self.emotion_tags,
+            "intensity": self.intensity,
+            "voice_style": self.voice_style
+        }
+
+🔄 5. کل pipeline (pipeline.py)
+from emotion.analyzer import analyze_emotion
+from emotion.mapper import map_to_voice_style
+from core.response import EmotionalResponse
+
+def build_emotional_response(text: str):
+    analysis = analyze_emotion(text)
+    voice_style = map_to_voice_style(analysis["emotion_tags"])
+
+    return EmotionalResponse(
+        text=text,
+        emotion_tags=analysis["emotion_tags"],
+        intensity=analysis["intensity"],
+        voice_style=voice_style
+    )
+
+🚀 6. استفاده (demo.py)
+from core.pipeline import build_emotional_response
+
+res = build_emotional_response("خیلی خوشحالم که برگشتی! دلم برات تنگ شده 😊")
+
+print(res.to_dict())

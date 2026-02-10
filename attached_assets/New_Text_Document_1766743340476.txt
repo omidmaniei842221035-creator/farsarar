@@ -1,0 +1,91 @@
+STATE ConversationSession
+    customer_profile
+    persona
+    emotion_state
+    intent_state
+    last_user_utterance
+    trust_level
+    commitment
+
+INIT Session:
+    persona = load_persona("calm_bank_agent")
+    trust_level = 0.5
+    emotion_state = NEUTRAL
+    intent_state = UNKNOWN
+    commitment = NONE
+
+ON_CALL_START():
+    speak_with_pause(
+        text = "سلام، وقت‌تون بخیر... از طرف بانک تماس می‌گیرم، اگر الان فرصت دارید؟",
+        pause_ms = random(400, 800)
+    )
+
+LOOP while call_active:
+
+    user_audio = listen()
+    user_text = ASR(user_audio)
+
+    emotion_state = detect_emotion(user_audio, user_text)
+    intent_state  = detect_intent(user_text)
+    trust_level   = update_trust(user_text, emotion_state)
+
+    wait random(300, 900)   // مکث انسانی
+
+    IF emotion_state == ANGRY:
+        speak_soft(
+            "حق با شماست، شرایط واقعاً سخت شده... من فقط می‌خوام کمک کنم."
+        )
+        decrease_speech_speed()
+
+    ELSE IF emotion_state == ANXIOUS:
+        speak(
+            "متوجه‌ام، اجازه بدید آروم با هم بررسیش کنیم."
+        )
+        increase_empathy()
+
+    ELSE:
+        backchannel()  // «بله»، «متوجه‌ام»
+
+    IF intent_state == PROMISE_PAYMENT:
+        commitment = extract_commitment(user_text)
+
+        IF commitment.is_vague():
+            speak(
+                "برای اینکه دقیق یادداشت کنم، چه روزی و چه مبلغی مد نظرته؟"
+            )
+        ELSE:
+            confirm_commitment(commitment)
+            increase_trust()
+
+    ELSE IF intent_state == AVOIDANCE:
+        speak(
+            "کی براتون مناسب‌تره که نتیجه بگیریم؟"
+        )
+
+    ELSE IF intent_state == REFUSAL:
+        speak_with_pause(
+            "باشه... فقط اینو بگم که اگر پرداخت انجام نشه، پرونده وارد مرحله بعد می‌شه. "
+            + "من ترجیح می‌دم قبلش حلش کنیم.",
+            pause_ms = 600
+        )
+
+    IF commitment.confirmed():
+        summarize_and_close()
+        break
+
+END LOOP
+
+FUNCTION backchannel():
+    IF random() < 0.4:
+        speak(random_choice(["بله", "متوجه‌ام", "درست می‌فرمایید"]))
+
+FUNCTION summarize_and_close():
+    speak(
+        "پس جمع‌بندی کنیم... شما فرمودید تا "
+        + commitment.date
+        + " مبلغ "
+        + commitment.amount
+        + " پرداخت می‌کنید، درسته؟"
+    )
+    speak("ممنون از وقتی که گذاشتید، روز خوبی داشته باشید.")
+

@@ -1,0 +1,128 @@
+  ⨯ cannot execute  cause=exit status 2
+                    out=
+    7-Zip (a) 21.07 (x64) : Copyright (c) 1999-2021 Igor Pavlov : 2021-12-26
+
+    Scanning the drive for archives:
+    1 file, 5635384 bytes (5504 KiB)
+
+    Extracting archive: C:\Users\PC\AppData\Local\electron-builder\Cache\winCodeSign\061893919.7z
+    --
+    Path = C:\Users\PC\AppData\Local\electron-builder\Cache\winCodeSign\061893919.7z
+    Type = 7z
+    Physical Size = 5635384
+    Headers Size = 1492
+    Method = LZMA2:24m LZMA:20 BCJ2
+    Solid = +
+    Blocks = 2
+
+
+    Sub items Errors: 2
+
+    Archives with Errors: 1
+
+    Sub items Errors: 2
+
+                    errorOut=ERROR: Cannot create symbolic link : A required privilege is not held by the client. : C:\Users\PC\AppData\Local\electron-builder\Cache\winCodeSign\061893919\darwin\10.12\lib\libcrypto.dylib
+    ERROR: Cannot create symbolic link : A required privilege is not held by the client. : C:\Users\PC\AppData\Local\electron-builder\Cache\winCodeSign\061893919\darwin\10.12\lib\libssl.dylib
+
+                    command='C:\Users\PC\Downloads\Compressed\farsa_6\farsa\desktop\node_modules\7zip-bin\win\x64\7za.exe' x -snld -bd 'C:\Users\PC\AppData\Local\electron-builder\Cache\winCodeSign\061893919.7z' '-oC:\Users\PC\AppData\Local\electron-builder\Cache\winCodeSign\061893919'
+                    workingDir=C:\Users\PC\AppData\Local\electron-builder\Cache\winCodeSign
+  • Above command failed, retrying 3 more times
+  • downloading     url=https://npmmirror.com/mirrors/electron-builder-binaries/winCodeSign-2.6.0/winCodeSign-2.6.0.7z size=5.6 MB parts=1
+  • downloaded      url=https://npmmirror.com/mirrors/electron-builder-binaries/winCodeSign-2.6.0/winCodeSign-2.6.0.7z duration=14.304s
+  ⨯ cannot execute  cause=exit status 2
+                    out=
+    7-Zip (a) 21.07 (x64) : Copyright (c) 1999-2021 Igor Pavlov : 2021-12-26
+
+    Scanning the drive for archives:
+    1 file, 5635384 bytes (5504 KiB)
+
+    Extracting archive: C:\Users\PC\AppData\Local\electron-builder\Cache\winCodeSign\992798359.7z
+    --
+    Path = C:\Users\PC\AppData\Local\electron-builder\Cache\winCodeSign\992798359.7z
+    Type = 7z
+    Physical Size = 5635384
+    Headers Size = 1492
+    Method = LZMA2:24m LZMA:20 BCJ2
+    Solid = +
+    Blocks = 2
+
+
+    Sub items Errors: 2
+
+    Archives with Errors: 1
+
+    Sub items Errors: 2
+
+                    errorOut=ERROR: Cannot create symbolic link : A required privilege is not held by the client. : C:\Users\PC\AppData\Local\electron-builder\Cache\winCodeSign\992798359\darwin\10.12\lib\libcrypto.dylib
+    ERROR: Cannot create symbolic link : A required privilege is not held by the client. : C:\Users\PC\AppData\Local\electron-builder\Cache\winCodeSign\992798359\darwin\10.12\lib\libssl.dylib
+
+                    command='C:\Users\PC\Downloads\Compressed\farsa_6\farsa\desktop\node_modules\7zip-bin\win\x64\7za.exe' x -snld -bd 'C:\Users\PC\AppData\Local\electron-builder\Cache\winCodeSign\992798359.7z' '-oC:\Users\PC\AppData\Local\electron-builder\Cache\winCodeSign\992798359'
+                    workingDir=C:\Users\PC\AppData\Local\electron-builder\Cache\winCodeSign
+  • Above command failed, retrying 3 more times
+  • downloading     url=https://npmmirror.com/mirrors/electron-builder-binaries/winCodeSign-2.6.0/winCodeSign-2.6.0.7z size=5.6 MB parts=1
+  • downloaded      url=https://npmmirror.com/mirrors/electron-builder-binaries/winCodeSign-2.6.0/winCodeSign-2.6.0.7z duration=7.35s
+  ⨯ cannot execute  cause=exit status 2
+                    out=
+    7-Zip (a) 21.07 (x64) : Copyright (c) 1999-2021 Igor Pavlov : 2021-12-26
+
+    Scanning the drive for archives:
+    1 file, 5635384 bytes (5504 KiB)
+
+    Extracting archive: C:\Users\PC\AppData\Local\electron-builder\Cache\winCodeSign\111748335.7z
+    --
+    Path = C:\Users\PC\AppData\Local\electron-builder\Cache\winCodeSign\111748335.7z
+    Type = 7z
+    Physical Size = 5635384
+    Headers Size = 1492
+    Method = LZMA2:24m LZMA:20 BCJ2
+    Solid = +
+    Blocks = 2
+
+
+    Sub items Errors: 2
+
+    Archives with Errors: 1
+
+    Sub items Errors: 2
+
+                    errorOut=ERROR: Cannot create symbolic link : A required privilege is not held by the client. : C:\Users\PC\AppData\Local\electron-builder\Cache\winCodeSign\111748335\darwin\10.12\lib\libcrypto.dylib
+    ERROR: Cannot create symbolic link : A required privilege is not held by the client. : C:\Users\PC\AppData\Local\electron-builder\Cache\winCodeSign\111748335\darwin\10.12\lib\libssl.dylib
+
+                    command='C:\Users\PC\Downloads\Compressed\farsa_6\farsa\desktop\node_modules\7zip-bin\win\x64\7za.exe' x -snld -bd 'C:\Users\PC\AppData\Local\electron-builder\Cache\winCodeSign\111748335.7z' '-oC:\Users\PC\AppData\Local\electron-builder\Cache\winCodeSign\111748335'
+                    workingDir=C:\Users\PC\AppData\Local\electron-builder\Cache\winCodeSign
+  • Above command failed, retrying 3 more times
+  • downloading     url=https://npmmirror.com/mirrors/electron-builder-binaries/winCodeSign-2.6.0/winCodeSign-2.6.0.7z size=5.6 MB parts=1
+  • downloaded      url=https://npmmirror.com/mirrors/electron-builder-binaries/winCodeSign-2.6.0/winCodeSign-2.6.0.7z duration=6.629s
+  ⨯ cannot execute  cause=exit status 2
+                    out=
+    7-Zip (a) 21.07 (x64) : Copyright (c) 1999-2021 Igor Pavlov : 2021-12-26
+
+    Scanning the drive for archives:
+    1 file, 5635384 bytes (5504 KiB)
+
+    Extracting archive: C:\Users\PC\AppData\Local\electron-builder\Cache\winCodeSign\654258443.7z
+    --
+    Path = C:\Users\PC\AppData\Local\electron-builder\Cache\winCodeSign\654258443.7z
+    Type = 7z
+    Physical Size = 5635384
+    Headers Size = 1492
+    Method = LZMA2:24m LZMA:20 BCJ2
+    Solid = +
+    Blocks = 2
+
+
+    Sub items Errors: 2
+
+    Archives with Errors: 1
+
+    Sub items Errors: 2
+
+                    errorOut=ERROR: Cannot create symbolic link : A required privilege is not held by the client. : C:\Users\PC\AppData\Local\electron-builder\Cache\winCodeSign\654258443\darwin\10.12\lib\libcrypto.dylib
+    ERROR: Cannot create symbolic link : A required privilege is not held by the client. : C:\Users\PC\AppData\Local\electron-builder\Cache\winCodeSign\654258443\darwin\10.12\lib\libssl.dylib
+
+                    command='C:\Users\PC\Downloads\Compressed\farsa_6\farsa\desktop\node_modules\7zip-bin\win\x64\7za.exe' x -snld -bd 'C:\Users\PC\AppData\Local\electron-builder\Cache\winCodeSign\654258443.7z' '-oC:\Users\PC\AppData\Local\electron-builder\Cache\winCodeSign\654258443'
+                    workingDir=C:\Users\PC\AppData\Local\electron-builder\Cache\winCodeSign
+  • Above command failed, retrying 3 more times
+
+Build failed! Please check the error above.
