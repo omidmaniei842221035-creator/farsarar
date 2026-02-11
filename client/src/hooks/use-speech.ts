@@ -281,7 +281,7 @@ export function useSpeech() {
         body.conversationStage = conversationStage;
       }
       
-      console.log('[TTS] Requesting ElevenLabs audio...');
+      console.log('[TTS] Requesting ManaTTS audio...');
       const response = await fetch('/api/tts', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -291,19 +291,19 @@ export function useSpeech() {
       if (!response.ok) {
         const errData = await response.json().catch(() => ({}));
         if (errData.needsApiKey) {
-          console.error('[TTS] ElevenLabs API key not configured');
-          setError('کلید API ایلون‌لبز تنظیم نشده. لطفاً از تنظیمات برنامه کلید ELEVENLABS_API_KEY را وارد کنید.');
+          console.error('[TTS] ManaTTS API key not configured');
+          setError('کلید API ایلون‌لبز تنظیم نشده. لطفاً از تنظیمات برنامه کلید MANATTS_API_KEY را وارد کنید.');
         }
-        throw new Error(`ElevenLabs TTS failed (${response.status}): ${errData.message || 'Unknown error'}`);
+        throw new Error(`ManaTTS TTS failed (${response.status}): ${errData.message || 'Unknown error'}`);
       }
       
       const data = await response.json();
       
       if (!data.audio) {
-        throw new Error('No audio data received from ElevenLabs');
+        throw new Error('No audio data received from ManaTTS');
       }
       
-      console.log(`[TTS] Received audio from ${data.engine || 'elevenlabs'}, ${data.audio.length} bytes base64`);
+      console.log(`[TTS] Received audio from ${data.engine || 'manatts'}, ${data.audio.length} bytes base64`);
       
       const binaryString = atob(data.audio);
       const bytes = new Uint8Array(binaryString.length);
@@ -317,7 +317,7 @@ export function useSpeech() {
       audioRef.current = audio;
       
       audio.onended = () => {
-        console.log('[TTS] ElevenLabs audio playback finished');
+        console.log('[TTS] ManaTTS audio playback finished');
         setIsSpeaking(false);
         URL.revokeObjectURL(url);
         audioRef.current = null;
@@ -332,11 +332,11 @@ export function useSpeech() {
         if (onEnd) onEnd();
       };
       
-      console.log('[TTS] Playing ElevenLabs audio, emotion:', data.emotion || 'formal');
+      console.log('[TTS] Playing ManaTTS audio, emotion:', data.emotion || 'formal');
       await audio.play();
       
     } catch (error) {
-      console.error('[TTS] ElevenLabs error:', error);
+      console.error('[TTS] ManaTTS error:', error);
       console.log('[TTS] Falling back to browser speech synthesis...');
       
       try {

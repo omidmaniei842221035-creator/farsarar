@@ -16,7 +16,7 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useQuery } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 
-interface ElevenLabsVoice {
+interface ManaTTSVoice {
   id: string;
   name: string;
   category: string;
@@ -100,7 +100,7 @@ export default function CallInterface() {
     else if (g === 'male') setSelectedVoiceId(DEFAULT_VOICES.male);
   };
   
-  const { data: voicesData, isLoading: isLoadingVoices } = useQuery<{ voices: ElevenLabsVoice[]; total: number }>({
+  const { data: voicesData, isLoading: isLoadingVoices } = useQuery<{ voices: ManaTTSVoice[]; total: number }>({
     queryKey: ['/api/tts/voices'],
   });
   
@@ -859,7 +859,7 @@ export default function CallInterface() {
                 <div className="glass rounded-xl p-4">
                   <div className="flex items-center gap-2 mb-3 justify-center">
                     <Volume2 size={16} className="text-primary" />
-                    <span className="text-sm font-medium text-gray-300">انتخاب صدا (ElevenLabs)</span>
+                    <span className="text-sm font-medium text-gray-300">انتخاب صدا (ManaTTS)</span>
                   </div>
                   <p className="text-xs text-gray-500 mb-3 text-center">
                     تمام صداها با مدل چندزبانه V3 از فارسی پشتیبانی می‌کنند

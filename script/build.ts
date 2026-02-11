@@ -36,7 +36,6 @@ const allowlist = [
 const desktopAllowlist = [
   ...allowlist,
   "groq-sdk",
-  "elevenlabs",
   "msedge-tts",
   "node-fetch",
   "whatwg-url",

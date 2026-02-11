@@ -25,9 +25,9 @@ const EMOTION_TAG_PROMPT = `تو یک تحلیلگر احساسات حرفه‌�
 وظیفه تو:
 ۱. تحلیل دقیق احساس مشتری از پیام فارسی
 ۲. تعیین لحن مناسب و متنوع برای پاسخ AI
-۳. تولید تگ احساسی رسمی ElevenLabs V3
+۳. تولید تگ احساسی رسمی ManaTTS
 
-تگ‌های احساسی رسمی ElevenLabs V3 (فقط از اینها استفاده کن):
+تگ‌های احساسی رسمی ManaTTS (فقط از اینها استفاده کن):
 
 🎭 احساسات:
 [happy] [sad] [excited] [angry] [nervous] [calm] [frustrated] [curious] [sarcastic] [crying] [tired] [thoughtful] [sorrowful]
@@ -89,7 +89,7 @@ const EMOTION_TAG_PROMPT = `تو یک تحلیلگر احساسات حرفه‌�
   "customerEmotion": "angry|sad|anxious|defensive|cooperative|evasive|confused|neutral|frustrated|threatening|rude|dismissive",
   "customerIntensity": "low|medium|high",
   "recommendedAiTone": "friendly|empathetic|formal|firm|warning|legal_warning|concerned|reassuring|disappointed|urgent|frustrated|irritated|serious|exasperated",
-  "emotionTag": "[تگ رسمی ElevenLabs]",
+  "emotionTag": "[تگ رسمی ManaTTS]",
   "contextTag": "first_greeting|after_anger|after_refusal|showing_solution|debt_amount|payment_deadline|final_warning|closing_positive|closing_neutral|repeated_evasion|rude_customer|escalation",
   "reasoning": "توضیح کوتاه فارسی"
 }`;
@@ -118,7 +118,7 @@ ${recentHistory}
 پاسخ AI: "${aiResponse.substring(0, 150)}"
 مرحله مکالمه: ${currentStage}
 
-تحلیل احساسات مشتری و تگ احساسی رسمی ElevenLabs V3 مناسب برای صدای پاسخ AI را بده:`;
+تحلیل احساسات مشتری و تگ احساسی رسمی ManaTTS مناسب برای صدای پاسخ AI را بده:`;
 
     const completion = await groq.chat.completions.create({
       model: 'llama-3.3-70b-versatile',

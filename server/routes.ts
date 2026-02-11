@@ -1154,7 +1154,9 @@ export async function registerRoutes(
       const { styleTone } = await import('./tone-styler');
       const { analyzeTextEmotion } = await import('./emotion-speech-analyzer');
       const { analyzeCustomerEmotionForTTS } = await import('./ai-emotion-tagger');
-      const { generateExpressiveTTS, generateContextualTTS, ELEVENLABS_VOICES } = await import('./elevenlabs-client');
+      // === TTS PROCESSING (Using ManaTTS) ===
+      const { ManaTTSEngine } = await import('./manatts-engine');
+      const manaTTS = ManaTTSEngine.getInstance();
 
       const speakerEmotion: SpeakerEmotion = emotion || tone || 'formal';
       const voiceGender: 'female' | 'male' = voice || 'female';
@@ -1168,7 +1170,7 @@ export async function registerRoutes(
       const segmentInfo = segments.map(s => ({ type: s.type, emotion: s.emotion, text: s.text.substring(0, 30) }));
 
       let audioBuffer: Buffer;
-      let voiceName: string = ELEVENLABS_VOICES[voiceGender]?.name || 'ElevenLabs';
+      let voiceName: string = 'ManaTTS';
       let taggedText: string = '';
       let aiEmotionData: any = null;
 
@@ -1183,28 +1185,22 @@ export async function registerRoutes(
 
         console.log(`[TTS] AI Emotion Analysis: customer=${emotionAnalysis.customerEmotion}(${emotionAnalysis.customerIntensity}), aiTone=${emotionAnalysis.recommendedAiTone}`);
 
-        const result = await generateContextualTTS(
-          text,
-          emotionAnalysis.customerEmotion,
-          conversationStage || 'negotiation',
-          emotionAnalysis.recommendedAiTone,
-          selectedVoice,
-          emotionAnalysis.emotionTag
-        );
-        audioBuffer = result.audio;
-        taggedText = result.taggedText;
+        audioBuffer = await manaTTS.generateSpeech(text, {
+          isColloquial: true,
+          emotions: [emotionAnalysis.customerEmotion]
+        });
+        taggedText = text;
       } else {
-        console.log(`[TTS] ElevenLabs V3 expressive mode, emotion: ${speakerEmotion}, voice: ${selectedVoice}, segments: ${segments.length}`);
-        const result = await generateExpressiveTTS(text, segments, speakerEmotion, selectedVoice);
-        audioBuffer = result.audio;
-        taggedText = result.taggedText;
+        audioBuffer = await manaTTS.generateSpeech(text, {
+          isColloquial: true,
+          emotions: [speakerEmotion]
+        });
+        taggedText = text;
       }
 
-      if (voiceId) {
-        voiceName = `ElevenLabs(${voiceId.substring(0, 8)})`;
-      }
+      voiceName = `ManaTTS(${selectedVoice})`;
 
-      console.log(`[TTS] ElevenLabs V3 Persian generated ${audioBuffer.length} bytes`);
+      console.log(`[TTS] ManaTTS Persian generated ${audioBuffer.length} bytes`);
       
       const { cacheAudio } = await import('./tts-learning-engine');
       cacheAudio(text, speakerEmotion, selectedVoice, taggedText, audioBuffer);
@@ -1214,7 +1210,7 @@ export async function registerRoutes(
         format: 'mp3',
         emotion: speakerEmotion,
         voice: voiceName,
-        engine: 'elevenlabs',
+        engine: 'manatts',
         segments: segmentInfo,
         taggedText: taggedText.substring(0, 200),
         aiEmotionAnalysis: aiEmotionData ? {
@@ -1252,14 +1248,14 @@ export async function registerRoutes(
         console.error('[TTS] Cache fallback error:', cacheErr);
       }
 
-      if (errMsg.includes('کلید API') || errMsg.includes('No ElevenLabs')) {
+      if (errMsg.includes('کلید API') || errMsg.includes('No ManaTTS')) {
         return res.status(400).json({ 
-          message: "کلید API ایلون‌لبز تنظیم نشده. لطفاً از تنظیمات برنامه کلید ELEVENLABS_API_KEY را وارد کنید.",
-          engine: 'elevenlabs',
-          needsApiKey: true
+          message: "خطای سیستم صوتی مانا.",
+          engine: 'manatts',
+          needsApiKey: false
         });
       }
-      res.status(500).json({ message: "خطا در تولید صدا با ElevenLabs: " + errMsg.substring(0, 100) });
+      res.status(500).json({ message: "خطا در تولید صدا با ManaTTS: " + errMsg.substring(0, 100) });
     }
   });
 
@@ -1268,7 +1264,8 @@ export async function registerRoutes(
       const { scriptType, params, voice, emotion } = req.body;
       
       const { CALL_SCRIPTS_TEXT } = await import('./ssml-generator');
-      const { injectSimpleAudioTag, generateElevenLabsTTS, ELEVENLABS_MODELS, ELEVENLABS_VOICES } = await import('./elevenlabs-client');
+      const { ManaTTSEngine } = await import('./manatts-engine');
+      const manaTTS = ManaTTSEngine.getInstance();
       
       const script = (CALL_SCRIPTS_TEXT as any)[scriptType];
       if (!script) {
@@ -1287,9 +1284,11 @@ export async function registerRoutes(
 
       text = addNaturalProsody(text, scriptEmotion);
 
-      const taggedText = injectSimpleAudioTag(text, scriptEmotion);
-      const audioBuffer = await generateElevenLabsTTS(taggedText, voiceGender, ELEVENLABS_MODELS.expressive);
-      const voiceName = ELEVENLABS_VOICES[voiceGender]?.name || 'ElevenLabs';
+      const audioBuffer = await manaTTS.generateSpeech(text, {
+        isColloquial: true,
+        emotions: [scriptEmotion]
+      });
+      const voiceName = 'ManaTTS';
       
       res.json({ 
         audio: audioBuffer.toString('base64'),
@@ -1297,20 +1296,13 @@ export async function registerRoutes(
         scriptType,
         voice: voiceName,
         emotion: scriptEmotion,
-        engine: 'elevenlabs',
-        taggedText: taggedText.substring(0, 200),
+        engine: 'manatts',
+        taggedText: text.substring(0, 200),
       });
       
     } catch (error) {
       console.error("[Script TTS] Error:", error);
       const errMsg = (error as Error).message || '';
-      if (errMsg.includes('کلید API') || errMsg.includes('No ElevenLabs')) {
-        return res.status(400).json({ 
-          message: "کلید API ایلون‌لبز تنظیم نشده.",
-          engine: 'elevenlabs',
-          needsApiKey: true
-        });
-      }
       res.status(500).json({ message: "خطا در تولید صدای اسکریپت: " + errMsg.substring(0, 100) });
     }
   });
@@ -1339,103 +1331,34 @@ export async function registerRoutes(
 
   app.get("/api/tts/voices", async (_req, res) => {
     const BUILTIN_VOICES = [
-      { id: 'Xb7hH8MSUJpSbSDYk0k2', name: 'Alice', category: 'premade', gender: 'female', age: 'middle_aged', accent: 'British', description: 'Clear, Engaging, Expressive', previewUrl: null, useCase: 'narration' },
-      { id: 'pqHfZKP75CvOlQylNhV4', name: 'Bill', category: 'premade', gender: 'male', age: 'middle_aged', accent: 'American', description: 'Wise, Mature, Calm', previewUrl: null, useCase: 'narration' },
-      { id: '9BWtsMINqrJLrRacOk9x', name: 'Aria', category: 'premade', gender: 'female', age: 'young', accent: 'American', description: 'Warm, Expressive, Confident', previewUrl: null, useCase: 'social_media' },
-      { id: 'EXAVITQu4vr4xnSDxMaL', name: 'Sarah', category: 'premade', gender: 'female', age: 'young', accent: 'American', description: 'Soft, Warm, Friendly', previewUrl: null, useCase: 'narration' },
-      { id: 'FGY2WhTYpPnrIDTdsKH5', name: 'Laura', category: 'premade', gender: 'female', age: 'young', accent: 'American', description: 'Calm, Clear, Upbeat', previewUrl: null, useCase: 'social_media' },
-      { id: 'IKne3meq5aSn9XLyUdCD', name: 'Charlie', category: 'premade', gender: 'male', age: 'middle_aged', accent: 'Australian', description: 'Natural, Conversational, Warm', previewUrl: null, useCase: 'conversational' },
-      { id: 'JBFqnCBsd6RMkjVDRZzb', name: 'George', category: 'premade', gender: 'male', age: 'middle_aged', accent: 'British', description: 'Warm, Narrating, Confident', previewUrl: null, useCase: 'narration' },
-      { id: 'TX3LPaxmHKxFdv7VOQHJ', name: 'Liam', category: 'premade', gender: 'male', age: 'young', accent: 'American', description: 'Articulate, Confident, Versatile', previewUrl: null, useCase: 'narration' },
-      { id: 'XB0fDUnXU5powFXDhCwa', name: 'Charlotte', category: 'premade', gender: 'female', age: 'young', accent: 'Swedish', description: 'Seductive, Calm, Gentle', previewUrl: null, useCase: 'characters' },
-      { id: 'bIHbv24MWmeRgasZH58o', name: 'Will', category: 'premade', gender: 'male', age: 'young', accent: 'American', description: 'Friendly, Warm, Inviting', previewUrl: null, useCase: 'social_media' },
-      { id: 'cgSgspJ2msm6clMCkdW9', name: 'Jessica', category: 'premade', gender: 'female', age: 'young', accent: 'American', description: 'Expressive, Melodic, Young', previewUrl: null, useCase: 'conversational' },
-      { id: 'cjVigY5qzO86Huf0OWal', name: 'Eric', category: 'premade', gender: 'male', age: 'middle_aged', accent: 'American', description: 'Friendly, Professional, Warm', previewUrl: null, useCase: 'conversational' },
-      { id: 'nPczCjzI2devNBz1zQrb', name: 'Brian', category: 'premade', gender: 'male', age: 'middle_aged', accent: 'American', description: 'Deep, Narrating, Trustworthy', previewUrl: null, useCase: 'narration' },
-      { id: 'onwK4e9ZLuTAKqWW03F9', name: 'Daniel', category: 'premade', gender: 'male', age: 'middle_aged', accent: 'British', description: 'Deep, Confident, Authoritative', previewUrl: null, useCase: 'news' },
-      { id: 'pFZP5JQG7iQjIQuC4Bku', name: 'Lily', category: 'premade', gender: 'female', age: 'middle_aged', accent: 'British', description: 'Warm, Soothing, Nurturing', previewUrl: null, useCase: 'narration' },
-      { id: 'XrExE9yKIg1WjnnlVkGX', name: 'Matilda', category: 'premade', gender: 'female', age: 'middle_aged', accent: 'American', description: 'Warm, Friendly, Versatile', previewUrl: null, useCase: 'narration' },
-      { id: 'N2lVS1w4EtoT3dr4eOWO', name: 'Callum', category: 'premade', gender: 'male', age: 'middle_aged', accent: 'Transatlantic', description: 'Intense, Hoarse, Masculine', previewUrl: null, useCase: 'characters' },
-      { id: 'SAz9YHcvj6GT2YYXdXww', name: 'River', category: 'premade', gender: 'female', age: 'young', accent: 'American', description: 'Confident, Smooth, Rich', previewUrl: null, useCase: 'narration' },
+      { id: 'mana-female', name: 'مانا (زن)', category: 'mana', gender: 'female', age: 'young', accent: 'Tehrani', description: 'صدای طبیعی زنانه فارسی', previewUrl: null, useCase: 'conversational' },
+      { id: 'mana-male', name: 'مانا (مرد)', category: 'mana', gender: 'male', age: 'young', accent: 'Tehrani', description: 'صدای طبیعی مردانه فارسی', previewUrl: null, useCase: 'conversational' },
     ];
-    
-    try {
-      const { getElevenLabsApiKey } = await import('./elevenlabs-client');
-      const apiKey = await getElevenLabsApiKey();
-      
-      const response = await fetch('https://api.elevenlabs.io/v1/voices', {
-        headers: {
-          'xi-api-key': apiKey,
-          'Accept': 'application/json',
-        },
-      });
-      
-      if (!response.ok) {
-        console.log(`[TTS Voices] API returned ${response.status}, using built-in voice list`);
-        return res.json({ voices: BUILTIN_VOICES, total: BUILTIN_VOICES.length, source: 'builtin' });
-      }
-      
-      const data = await response.json();
-      const voices = (data.voices || []).map((v: any) => ({
-        id: v.voice_id,
-        name: v.name,
-        category: v.category || 'unknown',
-        gender: v.labels?.gender || 'unknown',
-        age: v.labels?.age || 'unknown',
-        accent: v.labels?.accent || 'unknown',
-        description: v.labels?.description || v.description || '',
-        previewUrl: v.preview_url || null,
-        useCase: v.labels?.use_case || 'general',
-      }));
-      
-      res.json({ voices, total: voices.length, source: 'api' });
-    } catch (error) {
-      console.log("[TTS Voices] Using built-in voice list");
-      res.json({ voices: BUILTIN_VOICES, total: BUILTIN_VOICES.length, source: 'builtin' });
-    }
+    res.json({ voices: BUILTIN_VOICES, total: BUILTIN_VOICES.length, source: 'builtin' });
   });
 
   app.get("/api/tts/status", async (_req, res) => {
     try {
-      const { getElevenLabsApiKey, ELEVENLABS_VOICES, ELEVENLABS_MODELS } = await import('./elevenlabs-client');
-      
-      let elevenLabsAvailable = false;
-      let elevenLabsError: string | undefined;
-      
-      try {
-        const apiKey = await getElevenLabsApiKey();
-        if (apiKey && apiKey.length > 10) {
-          elevenLabsAvailable = true;
-        }
-      } catch (err) {
-        elevenLabsError = (err as Error).message.substring(0, 100);
-      }
-
       const { getCacheStats, getOfflineStatus } = await import('./tts-learning-engine');
       const cacheStats = getCacheStats();
       const offlineStatus = getOfflineStatus();
 
       res.json({
-        elevenlabs: { 
-          available: elevenLabsAvailable, 
-          ...(elevenLabsError && { error: elevenLabsError }),
-          voices: ELEVENLABS_VOICES,
-          models: ELEVENLABS_MODELS,
+        manatts: { 
+          available: true, 
           language: 'fa',
-          features: ['emotional_tags', 'persian_voice', 'v3_expressive', 'ai_emotion_analysis']
+          features: ['persian_natural_speech', 'tehrani_dialect', 'auto_colloquial']
         },
         offlineEngine: {
           ...offlineStatus,
           stats: cacheStats,
         },
-        primary: 'elevenlabs',
-        ...(!elevenLabsAvailable && { hint: 'کلید ELEVENLABS_API_KEY تنظیم نشده. لطفاً از تنظیمات برنامه وارد کنید.' }),
+        primary: 'manatts'
       });
     } catch (error) {
       res.json({
-        elevenlabs: { available: false },
-        primary: 'elevenlabs',
-        hint: 'کلید ELEVENLABS_API_KEY تنظیم نشده.',
+        manatts: { available: true },
+        primary: 'manatts'
       });
     }
   });
