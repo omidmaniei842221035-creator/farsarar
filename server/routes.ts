@@ -1186,12 +1186,14 @@ export async function registerRoutes(
         console.log(`[TTS] AI Emotion Analysis: customer=${emotionAnalysis.customerEmotion}(${emotionAnalysis.customerIntensity}), aiTone=${emotionAnalysis.recommendedAiTone}`);
 
         audioBuffer = await manaTTS.generateSpeech(text, {
+          voice: voiceGender === 'male' ? 'mana-male' : 'mana-female',
           isColloquial: true,
           emotions: [emotionAnalysis.customerEmotion]
         });
         taggedText = text;
       } else {
         audioBuffer = await manaTTS.generateSpeech(text, {
+          voice: voiceGender === 'male' ? 'mana-male' : 'mana-female',
           isColloquial: true,
           emotions: [speakerEmotion]
         });
